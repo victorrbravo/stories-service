@@ -6,14 +6,15 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"testing"
+
 	"github.com/victorrbravo/stories-service/database"
-	"github.com/victorrbravo/stories-service/internal/testenv"
 	db "github.com/victorrbravo/stories-service/database"
 	pg "github.com/victorrbravo/stories-service/generated/inputs"
+	"github.com/victorrbravo/stories-service/internal/testenv"
 	"github.com/victorrbravo/stories-service/pkg/utils"
 	"github.com/victorrbravo/stories-service/scanners"
 	"github.com/victorrbravo/stories-service/types"
-	"testing"
 )
 
 func TestProcessInputCreate(t *testing.T) {
@@ -312,8 +313,11 @@ func TestProcessInputNewStoryTIps(t *testing.T) {
 	}
 	query := pgQuery.NewQuery()
 	input := `
-action: new_step_tips step_id: 2884
-tips: La pizza La Veleña combina queso de Chitaga con bocadillo veleño#comma#,La pizza Gaucha incluye carne mechada con chimichurri y chorizo artesanal#comma#,El valor total de la pizza consumida en el video fue de 42.000 pesos#comma#,Ranking de pizzerías en Bucaramanga 1° Lucius#comma# 2° Gauchos y 3° Patagonia#comma#,La masa se describe como suave#comma# de buena calidad y fácil de doblar,`
+action: new_step_tips
+step_id: 4408
+tips: Eiffel Tower is an iconic symbol of Parisian elegance#comma#Admire the Eiffel Tower over classic Parisian rooftops#comma#Try fresh croissants in Paris#comma#See Sacre-Coeur on the hill in panoramic city views#comma#Visit the Arc de Triomphe#comma#Go up the Eiffel Tower for panoramic views of Paris#comma#Ride the elevator inside the Eiffel Tower iron structure#comma#Take a boat cruise on the Seine River through Paris#comma#Visit the Louvre Museum for artistic masterpieces#comma#See the Mona Lisa inside the Louvre#comma#Visit Notre Dame for stunning Gothic architecture#comma#Admire Notre Dame rose window#comma# carved portals and stained-glass interior#comma#Visit Sacre Coeur perched atop Montmartre#comma#Visit Musee d  Orsay for 19th and early 20th-century art in the historic station clock building
+`
+
 	inputFormated := utils.FormatYaml(input)
 	order := []byte(inputFormated)
 	ctx := context.Background()
@@ -373,7 +377,7 @@ func TestProcessAddFlowStep(t *testing.T) {
 	query := pgQuery.NewQuery()
 	input1 := `action: show_flow_data
 ticket: 241
-filter: '>jun7 and Padre'
+filter: '>jun7'
 by_day: false
 page_number: 1
 page_size: 12
@@ -492,26 +496,34 @@ func TestProcessAddFlowStepOrderByDate(t *testing.T) {
 		t.Error(err)
 	}
 	query := pgQuery.NewQuery()
-	input := `action: add_flow_step
-ticket: 244
-status: Sports Broadcast1
-videos: 
-  - 035ACE95-B216-4BC9-9F52-FBB5014246EF
-amount: 20000
-summary: A vertical shot captures a TV displaying a sports game with players in yellow jerseys next to a wooden shelf filled with various items and visible wires. A foot in a black and blue striped slipper is seen in the upper right of the frame.
-media_date: 2026-07-03T19:24:41Z
-type: step
-position: (-72.49, 7.8931000000000004)
-tags: 
-  - captures
-  - wires
+	input := `
+action: new_step_tips
+step_id: 4408
+tips:
+  - Eiffel Tower is an iconic symbol of Parisian elegance
+  - Admire the Eiffel Tower over classic Parisian rooftops
+  - Try fresh croissants in Paris
+  - See Sacre-Coeur on the hill in panoramic city views
+  - Visit the Arc de Triomphe
+  - Go up the Eiffel Tower for panoramic views of Paris
+  - Ride the elevator inside the Eiffel Tower iron structure
+  - Take a boat cruise on the Seine River through Paris
+  - Visit the Louvre Museum for artistic masterpieces
+  - See the Mona Lisa inside the Louvre
+  - Visit Notre Dame for stunning Gothic architecture
+  - Admire Notre Dame rose window
+  - carved portals and stained-glass interior
+  - Visit Sacre Coeur perched atop Montmartre
+  - Visit Musee d  Orsay for 19th and early 20th-century art in the historic station clock building
 `
 	order := []byte(input)
 	ctx := context.Background()
-	_, err = ProcessInput(ctx, order, &query)
+	ctxUser := context.WithValue(ctx, "user_id", 2)
+	data, err := ProcessInput(ctxUser, order, &query)
 	if err != nil {
 		t.Error(err)
 	}
+	log.Println("add_flow_step data", string(data))
 }
 
 func TestProcessDeleteFlowStep(t *testing.T) {
@@ -973,12 +985,12 @@ func TestProcessShowFlowDataCtgFunction(t *testing.T) {
 	query := pgQuery.NewQuery()
 
 	input := `
-action: show_flow_data
-ticket: 243
-filter: 
-by_day: true
-page_number: 1
-page_size: 12
+	action: show_flow_data
+	ticket: <ticket>
+	filter: 
+	by_day: false
+	page_number: 1
+	page_size: 70
 `
 
 	order := []byte(input)
@@ -1455,7 +1467,7 @@ func TestProcessShowFlowTips(t *testing.T) {
 	query := pgQuery.NewQuery()
 	input := `
 action: show_step_tips 
-tips_id: 20
+tips_id: 270
 `
 	order := []byte(input)
 	ctx := context.Background()

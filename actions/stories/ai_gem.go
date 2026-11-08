@@ -66,9 +66,9 @@ func GemQuestion(order string, query *database.IQuery, question string) (string,
 	}
 
 	// 4. GenerateContent: inline video data is passed inside the contents slice.
-	// gemini-2.5-flash handles video understanding and is available on the free tier
-	// (gemini-2.5-pro typically requires billing).
-	resp, err := client.Models.GenerateContent(ctx, "gemini-2.5-flash",
+	// gemini-flash-latest always points at the current low-cost Flash generation
+	// and supports video understanding.
+	resp, err := client.Models.GenerateContent(ctx, "gemini-flash-latest",
 		[]*genai.Content{
 			{
 				Parts: []*genai.Part{
