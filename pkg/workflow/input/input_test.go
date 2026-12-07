@@ -811,6 +811,7 @@ var (
 	GOOGLE_API_KEY        string
 	AWS_ACCESS_KEY_ID     string
 	AWS_SECRET_ACCESS_KEY string
+	MUSE_API_KEY          string
 )
 
 func init() {
@@ -825,6 +826,7 @@ func init() {
 	GOOGLE_API_KEY = os.Getenv("GOOGLE_API_KEY")
 	AWS_ACCESS_KEY_ID = os.Getenv("AWS_ACCESS_KEY_ID")
 	AWS_SECRET_ACCESS_KEY = os.Getenv("AWS_SECRET_ACCESS_KEY")
+	MUSE_API_KEY = os.Getenv("MUSE_API_KEY")
 }
 
 func TestProcessShowFlowData(t *testing.T) {
@@ -1019,8 +1021,8 @@ func TestProcessCategoryShowFlowData(t *testing.T) {
 
 	input := `
 action: show_flow_data
-ticket: 239
-filter: >apr30 and ctg- bill,coffee,cash 
+ticket: 257
+filter: <nov27
 by_day: false
 page_number: 1
 page_size: 20
@@ -1555,6 +1557,13 @@ func TestProcessSuggestVideoShortWordsName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to set env var: %v", err)
 	}
+	err = os.Setenv("MUSE_API_KEY", MUSE_API_KEY)
+	if err != nil {
+		t.Fatalf("Failed to set env var: %v", err)
+	}
+
+	log.Println("GOOGLE_API_KEY", GOOGLE_API_KEY)
+	log.Println("GOOGLE_API_KEY:", os.Getenv("GOOGLE_API_KEY"))
 
 	var pgQuery db.PostgresQuery
 	pgQuery.Initialize(&config)
@@ -1565,7 +1574,7 @@ func TestProcessSuggestVideoShortWordsName(t *testing.T) {
 	query := pgQuery.NewQuery()
 	input := `
 action: suggest_short_name_words_for_video 
-image_id: 2A544CD7-7175-4599-80A0-60279915DA49
+image_id: B66A46DC-F69C-43A0-B500-9DED6EAC4D01
 `
 	order := []byte(input)
 	ctx := context.Background()

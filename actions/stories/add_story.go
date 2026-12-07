@@ -11,6 +11,10 @@ import (
 	"os"
 	"regexp"
 	"sort"
+	"strings"
+	"text/template"
+	"time"
+
 	"github.com/victorrbravo/stories-service/actions/constants"
 	"github.com/victorrbravo/stories-service/database"
 	st_errors "github.com/victorrbravo/stories-service/errors"
@@ -22,9 +26,6 @@ import (
 	"github.com/victorrbravo/stories-service/pkg/workflow/queries/pg"
 	"github.com/victorrbravo/stories-service/scanners"
 	"github.com/victorrbravo/stories-service/types"
-	"strings"
-	"text/template"
-	"time"
 
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/session"

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"github.com/victorrbravo/stories-service/database"
 	"github.com/victorrbravo/stories-service/pkg/utils"
@@ -56,6 +57,8 @@ func GemQuestion(order string, query *database.IQuery, question string) (string,
 		log.Println("error GemQuestion reading downloaded video file", err)
 		return cleanJSON, err
 	}
+	mimeType := http.DetectContentType(videoBytes)
+	log.Println("detected MIME type", mimeType)
 
 	// 3. Fixed Config: ThinkingLevel is inside ThinkingConfig
 	config := &genai.GenerateContentConfig{
@@ -73,7 +76,7 @@ func GemQuestion(order string, query *database.IQuery, question string) (string,
 			{
 				Parts: []*genai.Part{
 					{Text: question},
-					{InlineData: &genai.Blob{MIMEType: "video/mov", Data: videoBytes}},
+					{InlineData: &genai.Blob{MIMEType: mimeType, Data: videoBytes}},
 				},
 			},
 		},
