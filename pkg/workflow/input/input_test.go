@@ -1038,6 +1038,40 @@ page_size: 20
 	fmt.Println("value data response: |", response, "|")
 }
 
+func TestProcessCategoryShowFlowDataWithOrder(t *testing.T) {
+	var err error
+	config := database.DatabaseConfig{
+		Host: DB_LOCAL_HOST, Name: DB_NAME, Port: 5432, User: DB_USER,
+		Password: DB_LOCAL_PASS,
+	}
+	var pgQuery db.PostgresQuery
+	pgQuery.Initialize(&config)
+	err = pgQuery.Connect()
+	if err != nil {
+		t.Error(err)
+	}
+	query := pgQuery.NewQuery()
+
+	input := `
+action: show_flow_data
+ticket: 257
+filter: <nov27
+by_day: false
+page_number: 1
+page_size: 20
+order: desc
+`
+
+	order := []byte(input)
+	ctx := context.Background()
+	response, err := ProcessInput(ctx, order, &query)
+	if err != nil {
+		t.Error(err)
+	}
+
+	fmt.Println("value data response: |", response, "|")
+}
+
 // Emails of the throwaway accounts TestProcessDeleteUserByEmail works on.
 // delete_user_by_email erases an account for good, so the test never points
 // it at real data: it creates both users itself and removes whatever is left

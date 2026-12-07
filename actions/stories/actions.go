@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"sort"
+	"strings"
 	db "github.com/victorrbravo/stories-service/database"
 	"github.com/victorrbravo/stories-service/generated/models"
 	"github.com/victorrbravo/stories-service/pkg/utils"
@@ -238,6 +239,7 @@ type ShowFlowInput struct {
 	ByDay          bool                            `yaml:"by_day,omitempty"`
 	PageNumber     types.Int                       `yaml:"page_number,omitempty"`
 	PageSize       types.Int                       `yaml:"page_size,omitempty"`
+	Order          string                          `yaml:"order,omitempty" default:"asc"`
 }
 
 type AddTask struct {
@@ -446,9 +448,13 @@ func UpdateWorkflowDataInt[T db.Scanner](wf *common.Workflow[T]) (WorkflowData, 
 		wfData.Tasks = append(wfData.Tasks, taskData)
 	}
 	if len(wf.OrderedByTags) == 0 {
+		descending := strings.EqualFold(wf.Order, "desc")
 		sort.Slice(wfData.Tasks, func(i, j int) bool {
 			firstDate, _ := time.Parse(time.RFC3339, types.AsString(wfData.Tasks[i].Data.TimeField))
 			secondDate, _ := time.Parse(time.RFC3339, types.AsString(wfData.Tasks[j].Data.TimeField))
+			if descending {
+				return secondDate.Before(firstDate)
+			}
 			return firstDate.Before(secondDate)
 		})
 	}
@@ -494,6 +500,7 @@ func UpdateWorkflow[T db.Scanner](getFlow ShowFlowInput, query *db.IQuery,
 	}
 	wf.Filter.Sentence = getFlow.Filter.String()
 	wf.ByDay = getFlow.ByDay
+	wf.Order = getFlow.Order
 	wf.Page.PageNumber = types.AsInt(getFlow.PageNumber)
 	wf.Page.PageSize = types.AsInt(getFlow.PageSize)
 	if err != nil {
