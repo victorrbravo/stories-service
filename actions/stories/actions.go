@@ -438,11 +438,15 @@ func UpdateWorkflowDataInt[T db.Scanner](wf *common.Workflow[T]) (WorkflowData, 
 	wfData := WorkflowData{Name: wf.Name}
 	wfData.Data = wf.Data
 	wfData.Tasks = make([]TaskData, 0)
+	startReplacements := resolveStartReplacement(wf)
 	for _, status := range Paginate(statuses, wf.Page) {
+		if status == common.StartTask {
+			continue
+		}
 		current := wf.Tasks[status]
 		taskData := TaskData{
 			Name:       current.Name,
-			Transition: current.Transition,
+			Transition: rewriteStartLinks(current.Transition, startReplacements),
 			Data:       current.Data,
 		}
 		wfData.Tasks = append(wfData.Tasks, taskData)
@@ -459,6 +463,44 @@ func UpdateWorkflowDataInt[T db.Scanner](wf *common.Workflow[T]) (WorkflowData, 
 		})
 	}
 	return wfData, nil
+}
+
+// resolveStartReplacement returns the list of links that should replace any
+// reference to the "Start" task when rendering show_flow_data. Start is a
+// sentinel head node — we skip it from the output list but preserve the chain
+// by forwarding its outgoing links to whichever task pointed at it.
+func resolveStartReplacement[T db.Scanner](wf *common.Workflow[T]) []common.Link {
+	start, ok := wf.Tasks[common.StartTask]
+	if !ok {
+		return nil
+	}
+	return start.Transition.Links
+}
+
+func rewriteStartLinks(t common.Transition, replacement []common.Link) common.Transition {
+	if len(replacement) == 0 {
+		return t
+	}
+	needsRewrite := false
+	for _, link := range t.Links {
+		if link.Task == common.StartTask {
+			needsRewrite = true
+			break
+		}
+	}
+	if !needsRewrite {
+		return t
+	}
+	rewritten := t
+	rewritten.Links = make([]common.Link, 0, len(t.Links))
+	for _, link := range t.Links {
+		if link.Task == common.StartTask {
+			rewritten.Links = append(rewritten.Links, replacement...)
+			continue
+		}
+		rewritten.Links = append(rewritten.Links, link)
+	}
+	return rewritten
 }
 
 func Paginate[T any](items []T, page types.Page) []T {

@@ -1022,10 +1022,12 @@ func TestProcessCategoryShowFlowData(t *testing.T) {
 	input := `
 action: show_flow_data
 ticket: 257
-filter: <nov27
 by_day: false
+order: desc
+filter: 'ctg- Padre,bill,coffee,groceries,clothes,personal,cash'
 page_number: 1
-page_size: 20
+page_size: 12
+
 `
 
 	order := []byte(input)
