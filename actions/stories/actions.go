@@ -451,8 +451,8 @@ func UpdateWorkflowDataInt[T db.Scanner](wf *common.Workflow[T]) (WorkflowData, 
 		}
 		wfData.Tasks = append(wfData.Tasks, taskData)
 	}
+	descending := strings.EqualFold(wf.Order, "desc")
 	if len(wf.OrderedByTags) == 0 {
-		descending := strings.EqualFold(wf.Order, "desc")
 		sort.Slice(wfData.Tasks, func(i, j int) bool {
 			firstDate, _ := time.Parse(time.RFC3339, types.AsString(wfData.Tasks[i].Data.TimeField))
 			secondDate, _ := time.Parse(time.RFC3339, types.AsString(wfData.Tasks[j].Data.TimeField))
@@ -461,8 +461,40 @@ func UpdateWorkflowDataInt[T db.Scanner](wf *common.Workflow[T]) (WorkflowData, 
 			}
 			return firstDate.Before(secondDate)
 		})
+	} else if descending {
+		reverseTasksAndRewireLinks(wfData.Tasks, wf)
 	}
 	return wfData, nil
+}
+
+// reverseTasksAndRewireLinks reverses tasks in place and rewrites each
+// task's Transition.Links[0].Task / .Query so the chain walks the new
+// order. The last task in the reversed slice points at common.EndTask.
+func reverseTasksAndRewireLinks[T db.Scanner](tasks []TaskData, wf *common.Workflow[T]) {
+	for i, j := 0, len(tasks)-1; i < j; i, j = i+1, j-1 {
+		tasks[i], tasks[j] = tasks[j], tasks[i]
+	}
+	for i := range tasks {
+		var nextName string
+		if i < len(tasks)-1 {
+			nextName = tasks[i+1].Name
+		} else {
+			nextName = common.EndTask
+		}
+		nextQuery := ""
+		if nextName != common.EndTask {
+			nextQuery = wf.Sentence(nextName)
+		}
+		links := make([]common.Link, len(tasks[i].Transition.Links))
+		copy(links, tasks[i].Transition.Links)
+		if len(links) == 0 {
+			links = []common.Link{{Task: nextName, Query: nextQuery}}
+		} else {
+			links[0].Task = nextName
+			links[0].Query = nextQuery
+		}
+		tasks[i].Transition.Links = links
+	}
 }
 
 // resolveStartReplacement returns the list of links that should replace any

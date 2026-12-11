@@ -1023,7 +1023,7 @@ func TestProcessCategoryShowFlowData(t *testing.T) {
 action: show_flow_data
 ticket: 257
 by_day: false
-order: desc
+order: asc
 filter: 'ctg- Padre,bill,coffee,groceries,clothes,personal,cash'
 page_number: 1
 page_size: 12
