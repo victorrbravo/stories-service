@@ -7,10 +7,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
+
 	"github.com/victorrbravo/stories-service/database"
 	"github.com/victorrbravo/stories-service/pkg/utils"
 	"github.com/victorrbravo/stories-service/types"
-	"strings"
 
 	"google.golang.org/genai"
 )
@@ -58,7 +59,10 @@ func GemQuestion(order string, query *database.IQuery, question string) (string,
 		return cleanJSON, err
 	}
 	mimeType := http.DetectContentType(videoBytes)
-	log.Println("detected MIME type", mimeType)
+	if !strings.HasPrefix(mimeType, "video/") && !strings.HasPrefix(mimeType, "image/") {
+		mimeType = "video/quicktime"
+	}
+	log.Println("detected MIME type:", mimeType)
 
 	// 3. Fixed Config: ThinkingLevel is inside ThinkingConfig
 	config := &genai.GenerateContentConfig{
