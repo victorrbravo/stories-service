@@ -10,10 +10,10 @@
     "migrate": "node dist/migrate.js"
   },
   "dependencies": {
-    "@better-auth/core": "1.7.7",
+    "@better-auth/core": "1.8.0-beta.5",
     "@hono/node-server": "^2.1.4",
     "bcryptjs": "^3.0.3",
-    "better-auth": "^1.7.7",
+    "better-auth": "1.8.0-beta.5",
     "hono": "^4.13.13",
     "pg": "^8.23.1"
   },
