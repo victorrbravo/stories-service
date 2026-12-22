@@ -987,12 +987,11 @@ func TestProcessShowFlowDataCtgFunction(t *testing.T) {
 	query := pgQuery.NewQuery()
 
 	input := `
-	action: show_flow_data
-	ticket: <ticket>
-	filter: 
-	by_day: false
-	page_number: 1
-	page_size: 70
+action: show_flow_data
+ticket: 215
+by_day: false
+page_number: 1
+page_size: 12
 `
 
 	order := []byte(input)
